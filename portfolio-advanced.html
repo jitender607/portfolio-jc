@@ -1,0 +1,1998 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mr. J - Advanced Terminal Portfolio</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Orbitron:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg-dark: #0a0e14;
+            --bg-darker: #050810;
+            --terminal-bg: #0d1117;
+            --text-primary: #00ff41;
+            --text-secondary: #39ff14;
+            --text-muted: #4ade80;
+            --accent-cyan: #00d9ff;
+            --accent-yellow: #ffed4e;
+            --accent-purple: #a855f7;
+            --accent-red: #ff0055;
+            --border-color: #1a2332;
+            --glow: rgba(0, 255, 65, 0.15);
+            --glow-cyan: rgba(0, 217, 255, 0.2);
+        }
+
+        body {
+            font-family: 'JetBrains Mono', monospace;
+            background: var(--bg-darker);
+            color: var(--text-primary);
+            line-height: 1.6;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Matrix Rain Background */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        /* Particle System */
+        #particles-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        .content-wrapper {
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Advanced Boot Screen */
+        #boot-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--bg-darker);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            animation: fadeOut 1s ease 4s forwards;
+        }
+
+        #boot-screen.hidden {
+            display: none;
+        }
+
+        .boot-logo {
+            font-family: 'Orbitron', monospace;
+            font-size: 48px;
+            font-weight: 900;
+            color: var(--text-primary);
+            text-shadow: 0 0 20px var(--glow), 0 0 40px var(--glow);
+            margin-bottom: 40px;
+            animation: glitchBoot 2s infinite;
+        }
+
+        @keyframes glitchBoot {
+            0%, 90%, 100% { transform: translate(0, 0); }
+            91% { transform: translate(-2px, 2px); }
+            93% { transform: translate(2px, -2px); }
+            95% { transform: translate(-2px, -2px); }
+        }
+
+        .boot-text {
+            font-size: 14px;
+            color: var(--text-primary);
+            margin: 5px 0;
+            opacity: 0;
+            animation: bootLine 0.3s ease forwards;
+        }
+
+        .boot-text::before {
+            content: '> ';
+            color: var(--accent-cyan);
+        }
+
+        .boot-text:nth-child(2) { animation-delay: 0.3s; }
+        .boot-text:nth-child(3) { animation-delay: 0.6s; }
+        .boot-text:nth-child(4) { animation-delay: 0.9s; }
+        .boot-text:nth-child(5) { animation-delay: 1.2s; }
+        .boot-text:nth-child(6) { animation-delay: 1.5s; }
+        .boot-text:nth-child(7) { animation-delay: 1.8s; }
+        .boot-text:nth-child(8) { animation-delay: 2.1s; }
+
+        .boot-progress {
+            width: 300px;
+            height: 4px;
+            background: var(--border-color);
+            margin-top: 30px;
+            border-radius: 2px;
+            overflow: hidden;
+        }
+
+        .boot-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--text-primary), var(--accent-cyan));
+            width: 0;
+            animation: loadingBar 3s ease forwards;
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        @keyframes loadingBar {
+            to { width: 100%; }
+        }
+
+        @keyframes bootLine {
+            to { opacity: 1; }
+        }
+
+        @keyframes fadeOut {
+            to { opacity: 0; pointer-events: none; }
+        }
+
+        /* Holographic Navigation */
+        .nav-terminal {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(13, 17, 23, 0.95);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 20px;
+            z-index: 1000;
+            backdrop-filter: blur(20px) saturate(180%);
+            box-shadow: 0 8px 32px rgba(0, 255, 65, 0.1), inset 0 0 20px rgba(0, 255, 65, 0.02);
+            transform-style: preserve-3d;
+            transition: all 0.3s ease;
+        }
+
+        .nav-terminal:hover {
+            transform: translateZ(10px);
+        }
+
+        /* Mobile Menu Toggle Button */
+        .nav-toggle {
+            display: none;
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: rgba(13, 17, 23, 0.95);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            z-index: 1001;
+            cursor: pointer;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            gap: 5px;
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease;
+        }
+
+        .nav-toggle:hover {
+            border-color: var(--text-primary);
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+        }
+
+        .nav-toggle span {
+            width: 25px;
+            height: 3px;
+            background: var(--text-primary);
+            border-radius: 2px;
+            transition: all 0.3s ease;
+        }
+
+        .nav-toggle.active span:nth-child(1) {
+            transform: translateY(8px) rotate(45deg);
+        }
+
+        .nav-toggle.active span:nth-child(2) {
+            opacity: 0;
+        }
+
+        .nav-toggle.active span:nth-child(3) {
+            transform: translateY(-8px) rotate(-45deg);
+        }
+
+        .nav-terminal::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, var(--text-primary), var(--accent-cyan), var(--accent-purple));
+            border-radius: 12px;
+            z-index: -1;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .nav-terminal:hover::before {
+            opacity: 0.5;
+            animation: borderGlow 2s infinite;
+        }
+
+        @keyframes borderGlow {
+            0%, 100% { filter: hue-rotate(0deg); }
+            50% { filter: hue-rotate(90deg); }
+        }
+
+        .nav-terminal a {
+            display: block;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 13px;
+            padding: 10px 15px;
+            margin: 3px 0;
+            border-left: 2px solid transparent;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .nav-terminal a::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            top: 50%;
+            width: 0;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.2), transparent);
+            transform: translateY(-50%);
+            transition: width 0.3s ease;
+        }
+
+        .nav-terminal a:hover::after {
+            width: 100%;
+        }
+
+        .nav-terminal a:hover {
+            border-left-color: var(--text-primary);
+            background: rgba(0, 255, 65, 0.1);
+            padding-left: 25px;
+            text-shadow: 0 0 5px var(--glow);
+            transform: translateX(5px);
+        }
+
+        .nav-terminal a::before {
+            content: '$ ';
+            color: var(--accent-cyan);
+            font-weight: 700;
+        }
+
+        /* Terminal Window with 3D Effect */
+        .terminal-window {
+            margin: 60px auto;
+            max-width: 1400px;
+            background: var(--terminal-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 
+                0 0 40px rgba(0, 255, 65, 0.1), 
+                0 30px 60px rgba(0, 0, 0, 0.7),
+                inset 0 0 100px rgba(0, 255, 65, 0.02);
+            position: relative;
+            overflow: hidden;
+            transform-style: preserve-3d;
+            perspective: 1000px;
+        }
+
+        .terminal-window::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 65, 0.1), transparent);
+            transition: left 0.5s ease;
+            pointer-events: none;
+        }
+
+        .terminal-window:hover::before {
+            left: 100%;
+        }
+
+        .terminal-header {
+            background: linear-gradient(135deg, #1a2332 0%, #0d1117 100%);
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-bottom: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .terminal-header::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--text-primary), transparent);
+            opacity: 0.3;
+        }
+
+        .terminal-button {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: #ff5f56;
+            box-shadow: 0 0 10px rgba(255, 95, 86, 0.5);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .terminal-button:hover {
+            transform: scale(1.2);
+            box-shadow: 0 0 20px rgba(255, 95, 86, 0.8);
+        }
+
+        .terminal-button:nth-child(2) { 
+            background: #ffbd2e;
+            box-shadow: 0 0 10px rgba(255, 189, 46, 0.5);
+        }
+
+        .terminal-button:nth-child(2):hover {
+            box-shadow: 0 0 20px rgba(255, 189, 46, 0.8);
+        }
+
+        .terminal-button:nth-child(3) { 
+            background: #27c93f;
+            box-shadow: 0 0 10px rgba(39, 201, 63, 0.5);
+        }
+
+        .terminal-button:nth-child(3):hover {
+            box-shadow: 0 0 20px rgba(39, 201, 63, 0.8);
+        }
+
+        .terminal-title {
+            flex: 1;
+            text-align: center;
+            font-size: 13px;
+            color: var(--text-muted);
+            letter-spacing: 2px;
+            font-weight: 500;
+        }
+
+        .terminal-content {
+            padding: 50px;
+            min-height: 400px;
+        }
+
+        /* Enhanced Command Prompt */
+        .prompt {
+            color: var(--accent-cyan);
+            font-weight: 700;
+            margin-right: 8px;
+            text-shadow: 0 0 5px var(--glow-cyan);
+        }
+
+        .command-line {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 20px;
+            animation: slideInLeft 0.5s ease;
+        }
+
+        .command-line span:not(.prompt) {
+            animation: typewriter 1s steps(30) forwards;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        @keyframes typewriter {
+            from { max-width: 0; }
+            to { max-width: 100%; }
+        }
+
+        .output {
+            margin-left: 0;
+            margin-bottom: 40px;
+            animation: fadeIn 0.8s ease;
+        }
+
+        /* Glitch Text Effect */
+        .glitch {
+            position: relative;
+            display: inline-block;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .glitch::before {
+            animation: glitch-1 2.5s infinite;
+            color: var(--accent-cyan);
+            z-index: -1;
+        }
+
+        .glitch::after {
+            animation: glitch-2 2.5s infinite;
+            color: var(--accent-red);
+            z-index: -2;
+        }
+
+        @keyframes glitch-1 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(-2px, 2px); }
+            40% { transform: translate(-2px, -2px); }
+            60% { transform: translate(2px, 2px); }
+            80% { transform: translate(2px, -2px); }
+        }
+
+        @keyframes glitch-2 {
+            0%, 100% { transform: translate(0); }
+            20% { transform: translate(2px, -2px); }
+            40% { transform: translate(2px, 2px); }
+            60% { transform: translate(-2px, -2px); }
+            80% { transform: translate(-2px, 2px); }
+        }
+
+        /* Hero Section */
+        h1 {
+            font-family: 'Orbitron', monospace;
+            font-size: 56px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 20px;
+            letter-spacing: -2px;
+        }
+
+        h2 {
+            color: var(--text-secondary);
+            font-weight: 700;
+            margin-bottom: 30px;
+            text-shadow: 0 0 10px var(--glow);
+            font-size: 32px;
+            border-bottom: 2px solid var(--border-color);
+            padding-bottom: 15px;
+            position: relative;
+            display: inline-block;
+        }
+
+        h2::before {
+            content: '// ';
+            color: var(--accent-cyan);
+            text-shadow: 0 0 5px var(--glow-cyan);
+        }
+
+        h2::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--text-primary), var(--accent-cyan));
+            box-shadow: 0 0 10px var(--glow);
+            animation: underlineGrow 1s ease forwards;
+        }
+
+        @keyframes underlineGrow {
+            to { width: 100%; }
+        }
+
+        /* 3D ASCII Art */
+        .ascii-art {
+            color: var(--accent-cyan);
+            font-size: 12px;
+            line-height: 1.2;
+            margin: 30px 0;
+            letter-spacing: 1px;
+            white-space: pre;
+            font-family: 'JetBrains Mono', monospace;
+            text-shadow: 
+                0 0 5px var(--glow-cyan),
+                2px 2px 0 rgba(0, 217, 255, 0.2);
+            transform: perspective(500px) rotateX(5deg);
+            transition: all 0.3s ease;
+        }
+
+        .ascii-art:hover {
+            transform: perspective(500px) rotateX(0deg) scale(1.05);
+            text-shadow: 
+                0 0 10px var(--glow-cyan),
+                2px 2px 0 rgba(0, 217, 255, 0.3);
+        }
+
+        /* Holographic Cards */
+        .holo-card {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.05) 0%, rgba(0, 217, 255, 0.05) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s ease;
+            transform-style: preserve-3d;
+        }
+
+        .holo-card::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(
+                45deg,
+                transparent 30%,
+                rgba(0, 255, 65, 0.1) 50%,
+                transparent 70%
+            );
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .holo-card:hover::before {
+            left: 100%;
+        }
+
+        .holo-card:hover {
+            transform: translateY(-10px) rotateX(5deg);
+            box-shadow: 
+                0 20px 60px rgba(0, 255, 65, 0.3),
+                inset 0 0 40px rgba(0, 255, 65, 0.1);
+            border-color: var(--text-primary);
+        }
+
+        /* Advanced Skills Grid */
+        .skills-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .skill-category {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.05), rgba(0, 217, 255, 0.05));
+            border: 1px solid var(--border-color);
+            border-left: 4px solid var(--text-primary);
+            padding: 25px;
+            border-radius: 8px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .skill-category::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            right: 0;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle, rgba(0, 255, 65, 0.2), transparent);
+            opacity: 0;
+            transition: opacity 0.4s ease;
+        }
+
+        .skill-category:hover::after {
+            opacity: 1;
+        }
+
+        .skill-category:hover {
+            transform: translateX(10px) scale(1.02);
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.1), rgba(0, 217, 255, 0.1));
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.15);
+            border-left-color: var(--accent-cyan);
+        }
+
+        .skill-category h3 {
+            color: var(--accent-cyan);
+            font-size: 18px;
+            margin-bottom: 20px;
+            font-weight: 700;
+            text-shadow: 0 0 5px var(--glow-cyan);
+        }
+
+        .skill-category h3::before {
+            content: '⚡ ';
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .skill-list {
+            list-style: none;
+        }
+
+        .skill-list li {
+            padding: 8px 0;
+            font-size: 14px;
+            color: var(--text-muted);
+            transition: all 0.3s ease;
+            position: relative;
+            padding-left: 25px;
+        }
+
+        .skill-list li::before {
+            content: '▸';
+            color: var(--text-primary);
+            position: absolute;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+
+        .skill-list li:hover {
+            color: var(--text-primary);
+            transform: translateX(5px);
+        }
+
+        .skill-list li:hover::before {
+            content: '▶';
+            text-shadow: 0 0 10px var(--glow);
+        }
+
+        /* Project Cards with Parallax */
+        .project-card {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.03) 0%, rgba(0, 217, 255, 0.03) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 35px;
+            margin: 25px 0;
+            position: relative;
+            overflow: hidden;
+            transition: all 0.5s ease;
+            transform-style: preserve-3d;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(180deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            transition: width 0.3s ease;
+        }
+
+        .project-card:hover::before {
+            width: 100%;
+            opacity: 0.05;
+        }
+
+        .project-card:hover {
+            transform: translateY(-15px) rotateX(2deg);
+            box-shadow: 
+                0 30px 60px rgba(0, 255, 65, 0.15),
+                inset 0 0 40px rgba(0, 255, 65, 0.03);
+            border-color: var(--text-primary);
+        }
+
+        .project-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .project-title {
+            color: var(--text-secondary);
+            font-size: 24px;
+            font-weight: 700;
+            text-shadow: 0 0 8px var(--glow);
+        }
+
+        .project-tag {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.3), rgba(0, 217, 255, 0.3));
+            color: var(--text-primary);
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            font-weight: 700;
+            box-shadow: 0 0 20px rgba(0, 255, 65, 0.3);
+            animation: tagGlow 2s infinite;
+        }
+
+        @keyframes tagGlow {
+            0%, 100% { box-shadow: 0 0 20px rgba(0, 255, 65, 0.3); }
+            50% { box-shadow: 0 0 30px rgba(0, 255, 65, 0.6); }
+        }
+
+        .project-desc {
+            color: var(--text-muted);
+            font-size: 15px;
+            line-height: 1.9;
+            margin-bottom: 20px;
+        }
+
+        .project-tech {
+            margin-top: 20px;
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .tech-badge {
+            background: var(--bg-darker);
+            border: 1px solid var(--border-color);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-size: 12px;
+            color: var(--accent-cyan);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .tech-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 217, 255, 0.3), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .tech-badge:hover::before {
+            left: 100%;
+        }
+
+        .tech-badge:hover {
+            background: rgba(0, 217, 255, 0.1);
+            border-color: var(--accent-cyan);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 217, 255, 0.3);
+        }
+
+        /* Interactive Terminal */
+        .interactive-terminal {
+            background: var(--bg-dark);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 25px;
+            margin: 40px 0;
+            box-shadow: 
+                0 0 30px rgba(0, 255, 65, 0.1),
+                inset 0 0 30px rgba(0, 255, 65, 0.03);
+            min-height: 250px;
+            position: relative;
+        }
+
+        .interactive-terminal::before {
+            content: 'INTERACTIVE MODE';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--bg-dark);
+            padding: 0 10px;
+            font-size: 10px;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+        }
+
+        #terminal-input {
+            background: transparent;
+            border: none;
+            color: var(--text-primary);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 15px;
+            width: calc(100% - 50px);
+            outline: none;
+        }
+
+        .terminal-output {
+            margin-bottom: 15px;
+            color: var(--text-muted);
+            font-size: 14px;
+            animation: fadeInTerminal 0.3s ease;
+        }
+
+        @keyframes fadeInTerminal {
+            from {
+                opacity: 0;
+                transform: translateY(-5px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 10px;
+            height: 18px;
+            background: var(--text-primary);
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        /* Contact Links with Neon Effect */
+        .contact-links {
+            display: flex;
+            gap: 25px;
+            flex-wrap: wrap;
+            margin: 40px 0;
+        }
+
+        .contact-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 15px 25px;
+            background: rgba(0, 255, 65, 0.05);
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .contact-link::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: radial-gradient(circle, rgba(0, 255, 65, 0.3), transparent);
+            transform: translate(-50%, -50%);
+            transition: width 0.4s ease, height 0.4s ease;
+            border-radius: 50%;
+        }
+
+        .contact-link:hover::before {
+            width: 300px;
+            height: 300px;
+        }
+
+        .contact-link:hover {
+            background: rgba(0, 255, 65, 0.15);
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 65, 0.2);
+            border-color: var(--text-primary);
+            text-shadow: 0 0 5px var(--glow);
+        }
+
+        .contact-link::after {
+            content: '>';
+            color: var(--accent-cyan);
+            font-weight: 700;
+            margin-left: auto;
+            transition: transform 0.3s ease;
+        }
+
+        .contact-link:hover::after {
+            transform: translateX(5px);
+        }
+
+        /* Stats Counter */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
+        }
+
+        .stat-box {
+            background: linear-gradient(135deg, rgba(0, 255, 65, 0.05), rgba(0, 217, 255, 0.05));
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 40px rgba(0, 255, 65, 0.3);
+        }
+
+        .stat-number {
+            font-size: 42px;
+            font-weight: 900;
+            font-family: 'Orbitron', monospace;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .stat-label {
+            color: var(--text-muted);
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        /* Scroll Progress Bar */
+        .progress-bar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            height: 4px;
+            background: linear-gradient(90deg, var(--text-primary) 0%, var(--accent-cyan) 50%, var(--accent-purple) 100%);
+            box-shadow: 0 0 10px var(--glow);
+            z-index: 9999;
+            transition: width 0.1s ease;
+        }
+
+        /* Animations */
+        @keyframes slideInLeft {
+            from {
+                opacity: 0;
+                transform: translateX(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Footer */
+        .terminal-footer {
+            text-align: center;
+            padding: 50px;
+            color: var(--text-muted);
+            font-size: 13px;
+            border-top: 1px solid var(--border-color);
+            position: relative;
+        }
+
+        .terminal-footer::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 200px;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--text-primary), transparent);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-terminal {
+                top: 80px;
+                right: -300px;
+                width: 250px;
+                opacity: 0;
+                pointer-events: none;
+            }
+
+            .nav-terminal.active {
+                right: 20px;
+                opacity: 1;
+                pointer-events: all;
+            }
+
+            .terminal-window {
+                margin: 20px;
+                border-radius: 0;
+            }
+
+            .terminal-content {
+                padding: 25px;
+            }
+
+            h1 {
+                font-size: 36px;
+            }
+
+            h2 {
+                font-size: 24px;
+            }
+
+            .skills-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ascii-art {
+                font-size: 8px;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg-darker);
+            border-left: 1px solid var(--border-color);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(180deg, var(--text-primary), var(--accent-cyan));
+            border-radius: 6px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(180deg, var(--text-secondary), var(--text-primary));
+            box-shadow: 0 0 20px var(--glow);
+        }
+
+        /* Info Grid */
+        .info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin: 40px 0;
+        }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(0, 217, 255, 0.05), rgba(168, 85, 247, 0.05));
+            border: 1px solid var(--border-color);
+            padding: 30px;
+            border-radius: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .info-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 40px rgba(0, 217, 255, 0.2);
+        }
+
+        .info-box h3 {
+            color: var(--accent-yellow);
+            font-size: 16px;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            font-weight: 700;
+        }
+
+        .info-list {
+            list-style: none;
+        }
+
+        .info-list li {
+            color: var(--text-muted);
+            font-size: 14px;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(26, 35, 50, 0.5);
+            transition: all 0.3s ease;
+            padding-left: 25px;
+            position: relative;
+        }
+
+        .info-list li:last-child {
+            border-bottom: none;
+        }
+
+        .info-list li::before {
+            content: '▸';
+            color: var(--text-primary);
+            position: absolute;
+            left: 0;
+            transition: all 0.3s ease;
+        }
+
+        .info-list li:hover {
+            color: var(--text-primary);
+            padding-left: 30px;
+        }
+
+        .info-list li:hover::before {
+            content: '▶';
+            text-shadow: 0 0 10px var(--glow);
+        }
+
+        /* Floating Elements */
+        .float-element {
+            position: fixed;
+            pointer-events: none;
+            opacity: 0.1;
+            z-index: 0;
+        }
+
+        .float-1 {
+            top: 10%;
+            left: 5%;
+            width: 100px;
+            height: 100px;
+            border: 2px solid var(--text-primary);
+            border-radius: 50%;
+            animation: float1 20s infinite;
+        }
+
+        .float-2 {
+            top: 60%;
+            right: 10%;
+            width: 80px;
+            height: 80px;
+            border: 2px solid var(--accent-cyan);
+            transform: rotate(45deg);
+            animation: float2 15s infinite;
+        }
+
+        @keyframes float1 {
+            0%, 100% { transform: translate(0, 0) rotate(0deg); }
+            33% { transform: translate(30px, -30px) rotate(120deg); }
+            66% { transform: translate(-20px, 20px) rotate(240deg); }
+        }
+
+        @keyframes float2 {
+            0%, 100% { transform: translate(0, 0) rotate(45deg); }
+            50% { transform: translate(-40px, 40px) rotate(225deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Matrix Rain Background -->
+    <canvas id="matrix-canvas"></canvas>
+
+    <!-- Particle System -->
+    <canvas id="particles-canvas"></canvas>
+
+    <!-- Floating Elements -->
+    <div class="float-element float-1"></div>
+    <div class="float-element float-2"></div>
+
+    <!-- Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Boot Screen -->
+    <div id="boot-screen">
+        <div class="boot-logo">MR.J</div>
+        <div class="boot-text">Initializing portfolio systems...</div>
+        <div class="boot-text">Loading neural networks...</div>
+        <div class="boot-text">Mounting /home/mrj filesystem...</div>
+        <div class="boot-text">Initializing skills database...</div>
+        <div class="boot-text">Loading legendary projects...</div>
+        <div class="boot-text">Establishing quantum connections...</div>
+        <div class="boot-text">System ready - Welcome to the Matrix</div>
+        <div class="boot-progress">
+            <div class="boot-progress-bar"></div>
+        </div>
+    </div>
+
+    <div class="content-wrapper">
+        <!-- Mobile Menu Toggle -->
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">
+            <span></span>
+            <span></span>
+            <span></span>
+        </button>
+
+        <!-- Navigation -->
+        <nav class="nav-terminal" id="navTerminal">
+            <a href="#about">whoami</a>
+            <a href="#skills">ls -la skills/</a>
+            <a href="#projects">cat projects/</a>
+            <a href="#stats">system --info</a>
+            <a href="#goals">echo $GOALS</a>
+            <a href="#contact">./contact.sh</a>
+        </nav>
+
+        <!-- Main Content -->
+        <div class="terminal-window">
+            <div class="terminal-header">
+                <div class="terminal-button"></div>
+                <div class="terminal-button"></div>
+                <div class="terminal-button"></div>
+                <div class="terminal-title">mrj@portfolio:~$ QUANTUM TERMINAL v2.0</div>
+            </div>
+
+            <div class="terminal-content">
+                <!-- Hero Section -->
+                <section id="hero">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>./quantum-init.sh --advanced</span>
+                    </div>
+                    <div class="output">
+                        <div class="ascii-art">
+ ███▄ ▄███▓ ██▀███      ▄▄▄██▀▀▀
+▓██▒▀█▀ ██▒▓██ ▒ ██▒      ▒██   
+▓██    ▓██░▓██ ░▄█ ▒      ░██  
+▒██    ▒██ ▒██▀▀█▄     ▓██▄██▓
+▒██▒   ░██▒░██▓ ▒██▒    ▓███▒  
+░ ▒░   ░  ░░ ▒▓ ░▒▓░    ▒▓▒▒░  
+░  ░      ░  ░▒ ░ ▒░    ▒ ░▒░  
+░      ░     ░░   ░     ░ ░ ░  
+       ░      ░         ░   ░  </div>
+                        <h1>Jitender Chauhan</h1>
+                        <p style="color: var(--accent-cyan); font-size: 20px; margin: 15px 0; font-weight: 500;">
+                            <span style="color: var(--text-primary);">$</span> echo "Aspiring AI Engineer & Software Developer"
+                        </p>
+                        <p style="color: var(--text-muted); font-size: 15px; margin: 8px 0;">
+                            📍 <span style="color: var(--accent-yellow);">Location:</span> Kullu, Himachal Pradesh, India
+                        </p>
+                        <p style="color: var(--text-muted); font-size: 15px; margin: 8px 0;">
+                            🎓 <span style="color: var(--accent-yellow);">Education:</span> BCA Student (AI & ML) @ Shoolini University
+                        </p>
+                        <p style="color: var(--text-muted); font-size: 15px; margin: 8px 0;">
+                            ⚡ <span style="color: var(--accent-yellow);">Status:</span> Building the Future, One Line at a Time
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Stats Section -->
+                <section id="stats">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>system --info --stats</span>
+                    </div>
+                    <div class="output">
+                        <div class="stats-grid">
+                            <div class="stat-box">
+                                <div class="stat-number" data-target="15">0</div>
+                                <div class="stat-label">Skills Mastered</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" data-target="10">0</div>
+                                <div class="stat-label">Projects Built</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" data-target="100">0</div>
+                                <div class="stat-label">% Dedication</div>
+                            </div>
+                            <div class="stat-box">
+                                <div class="stat-number" data-target="24">0</div>
+                                <div class="stat-label">Hours Coding</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- About Section -->
+                <section id="about">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>cat /about/vision.txt --detailed</span>
+                    </div>
+                    <div class="output">
+                        <h2>About Me</h2>
+                        <div class="holo-card">
+                            <p style="color: var(--text-muted); font-size: 16px; line-height: 2; margin-bottom: 20px;">
+                                I am a passionate Computer Science student specializing in Artificial Intelligence and Machine Learning. 
+                                I focus on building practical, innovative software solutions through web development, app development, 
+                                and intelligent systems. My long-term goal is to pursue higher studies and work in Japan or Taiwan 
+                                while contributing to cutting-edge AI projects.
+                            </p>
+                            <p style="color: var(--accent-cyan); font-size: 15px; font-style: italic;">
+                                "Bridging the gap between imagination and reality through code and creativity."
+                            </p>
+                        </div>
+
+                        <div class="info-grid" style="margin-top: 40px;">
+                            <div class="info-box">
+                                <h3>🎓 Education</h3>
+                                <ul class="info-list">
+                                    <li>Bachelor of Computer Applications</li>
+                                    <li>AI & ML Specialization</li>
+                                    <li>Shoolini University</li>
+                                    <li>Advanced Undergraduate Stage</li>
+                                </ul>
+                            </div>
+                            <div class="info-box">
+                                <h3>🧠 Core Strengths</h3>
+                                <ul class="info-list">
+                                    <li>Analytical Thinking</li>
+                                    <li>Creative Development</li>
+                                    <li>Problem Solving</li>
+                                    <li>Continuous Learning</li>
+                                    <li>Precision in Work</li>
+                                </ul>
+                            </div>
+                            <div class="info-box">
+                                <h3>🌱 Interests</h3>
+                                <ul class="info-list">
+                                    <li>Coding & Development</li>
+                                    <li>Reading Fiction</li>
+                                    <li>Esports (Team QUE 9)</li>
+                                    <li>Design & Creativity</li>
+                                    <li>Japanese & Chinese Culture</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Skills Section -->
+                <section id="skills">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>ls -la /skills/* --verbose --colors</span>
+                    </div>
+                    <div class="output">
+                        <h2>System Specifications</h2>
+                        
+                        <div class="skills-grid">
+                            <div class="skill-category">
+                                <h3>Programming Languages</h3>
+                                <ul class="skill-list">
+                                    <li>C / C++ / C#</li>
+                                    <li>Python (AI/ML)</li>
+                                    <li>JavaScript (ES6+)</li>
+                                </ul>
+                            </div>
+
+                            <div class="skill-category">
+                                <h3>Web & App Development</h3>
+                                <ul class="skill-list">
+                                    <li>HTML5 / CSS3</li>
+                                    <li>JavaScript Frameworks</li>
+                                    <li>Full Stack Development</li>
+                                    <li>Mobile App Development</li>
+                                </ul>
+                            </div>
+
+                            <div class="skill-category">
+                                <h3>AI & Machine Learning</h3>
+                                <ul class="skill-list">
+                                    <li>Machine Learning Algorithms</li>
+                                    <li>AI Fundamentals</li>
+                                    <li>Data Analysis & Processing</li>
+                                    <li>Model Training & Optimization</li>
+                                </ul>
+                            </div>
+
+                            <div class="skill-category">
+                                <h3>Databases & Tools</h3>
+                                <ul class="skill-list">
+                                    <li>MySQL & Database Design</li>
+                                    <li>Git & GitHub</li>
+                                    <li>VS Code / Visual Studio</li>
+                                    <li>Canva (UI/UX Design)</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="holo-card" style="margin-top: 40px;">
+                            <h3 style="color: var(--accent-yellow); font-size: 18px; margin-bottom: 20px; text-shadow: 0 0 10px rgba(255, 237, 78, 0.5);">
+                                🏅 Certifications & Training
+                            </h3>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 15px;">
+                                <div style="padding: 15px; background: rgba(255, 237, 78, 0.05); border-left: 3px solid var(--accent-yellow); border-radius: 4px;">
+                                    <p style="color: var(--text-muted); font-size: 14px;">
+                                        <strong style="color: var(--accent-yellow);">IIT Ropar - AWaDH</strong><br>
+                                        Internship: CPS & IoT Development
+                                    </p>
+                                </div>
+                                <div style="padding: 15px; background: rgba(255, 237, 78, 0.05); border-left: 3px solid var(--accent-yellow); border-radius: 4px;">
+                                    <p style="color: var(--text-muted); font-size: 14px;">
+                                        <strong style="color: var(--accent-yellow);">University Workshops</strong><br>
+                                        Advanced CS & ML Topics
+                                    </p>
+                                </div>
+                                <div style="padding: 15px; background: rgba(255, 237, 78, 0.05); border-left: 3px solid var(--accent-yellow); border-radius: 4px;">
+                                    <p style="color: var(--text-muted); font-size: 14px;">
+                                        <strong style="color: var(--accent-yellow);">IBM Skills Build</strong><br>
+                                        AI Fundamentals & Professional Skills
+                                    </p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Projects Section -->
+                <section id="projects">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>cat /legendary-works/* --showcase --all</span>
+                    </div>
+                    <div class="output">
+                        <h2>Legendary Works</h2>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-title">Student Management System</div>
+                                <div class="project-tag">Full Stack</div>
+                            </div>
+                            <p class="project-desc">
+                                A comprehensive student management platform featuring advanced fee payment modules, seamless database integration, 
+                                and robust UI/Backend handling. Built with modern architecture principles for scalable data management, 
+                                real-time updates, and secure transaction processing. Implements RESTful API design and responsive interfaces.
+                            </p>
+                            <div class="project-tech">
+                                <span class="tech-badge">MySQL</span>
+                                <span class="tech-badge">C#</span>
+                                <span class="tech-badge">Web Development</span>
+                                <span class="tech-badge">Database Design</span>
+                                <span class="tech-badge">API Integration</span>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-title">AI/ML Mini Projects</div>
+                                <div class="project-tag">AI/ML</div>
+                            </div>
+                            <p class="project-desc">
+                                Extensive collection of machine learning projects showcasing data analysis, predictive modeling, and 
+                                neural network implementations. Features include custom training pipelines, data preprocessing workflows, 
+                                model evaluation frameworks, and visualization tools. Academic projects focused on practical AI applications 
+                                including supervised learning, regression analysis, and classification tasks.
+                            </p>
+                            <div class="project-tech">
+                                <span class="tech-badge">Python</span>
+                                <span class="tech-badge">TensorFlow/PyTorch</span>
+                                <span class="tech-badge">Pandas/NumPy</span>
+                                <span class="tech-badge">Data Visualization</span>
+                                <span class="tech-badge">Scikit-learn</span>
+                            </div>
+                        </div>
+
+                        <div class="project-card">
+                            <div class="project-header">
+                                <div class="project-title">Creative Design Portfolio</div>
+                                <div class="project-tag">Design</div>
+                            </div>
+                            <p class="project-desc">
+                                Diverse creative design portfolio featuring stunning posters, high-resolution wallpapers, 
+                                comprehensive branding concepts, and modern website UI/UX designs. Showcasing versatility in 
+                                visual communication, digital artistry, and brand identity development. Projects range from 
+                                minimalist designs to complex visual narratives with attention to typography, color theory, and composition.
+                            </p>
+                            <div class="project-tech">
+                                <span class="tech-badge">Canva</span>
+                                <span class="tech-badge">UI/UX Design</span>
+                                <span class="tech-badge">Branding</span>
+                                <span class="tech-badge">Visual Design</span>
+                                <span class="tech-badge">Typography</span>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Goals Section -->
+                <section id="goals">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>echo $GOALS && cat /vision/manifesto.txt</span>
+                    </div>
+                    <div class="output">
+                        <h2>Vision & Roadmap</h2>
+
+                        <div class="holo-card" style="margin: 30px 0;">
+                            <h3 style="color: var(--text-secondary); font-size: 24px; margin-bottom: 20px; text-shadow: 0 0 15px var(--glow);">
+                                Mission Statement
+                            </h3>
+                            <p style="color: var(--text-muted); font-size: 17px; font-style: italic; line-height: 2;">
+                                "I aim to build intelligent systems that solve real-world problems while growing as a global 
+                                software engineer. My journey blends technology, creativity, and continuous learning. I believe 
+                                in creating software that makes a meaningful impact while pushing the boundaries of what's possible 
+                                with AI and modern development practices."
+                            </p>
+                        </div>
+
+                        <div class="info-grid">
+                            <div class="info-box">
+                                <h3>🎯 Short-Term Goals (2026)</h3>
+                                <ul class="info-list">
+                                    <li>Advanced AI/ML Skill Development</li>
+                                    <li>Master C# & .NET Framework</li>
+                                    <li>Build 5+ Production-Ready Projects</li>
+                                    <li>Enhance Full Stack Capabilities</li>
+                                    <li>Prepare for International Studies</li>
+                                    <li>Contribute to Open Source Projects</li>
+                                </ul>
+                            </div>
+
+                            <div class="info-box">
+                                <h3>🚀 Long-Term Vision (2027-2030)</h3>
+                                <ul class="info-list">
+                                    <li>Pursue Higher Studies in Japan/Taiwan</li>
+                                    <li>Achieve MEXT Scholarship</li>
+                                    <li>Work in Global AI Industry</li>
+                                    <li>Become Renowned Software Engineer</li>
+                                    <li>Launch Personal Tech Brand/Startup</li>
+                                    <li>Mentor Next Generation Developers</li>
+                                </ul>
+                            </div>
+                        </div>
+
+                        <div class="holo-card" style="margin-top: 30px;">
+                            <h3 style="color: var(--accent-purple); font-size: 18px; margin-bottom: 15px;">🌟 Dream Projects</h3>
+                            <p style="color: var(--text-muted); font-size: 14px; line-height: 1.9;">
+                                ► Develop an AI-powered educational platform for remote learning<br>
+                                ► Create open-source ML tools for Indian developers<br>
+                                ► Build cross-cultural tech community bridges<br>
+                                ► Contribute to cutting-edge AI research publications
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Interactive Terminal -->
+                <section>
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>./interactive-mode.sh --quantum-enabled</span>
+                    </div>
+                    <div class="output">
+                        <h2>Quantum Command Interface</h2>
+                        <div class="interactive-terminal">
+                            <div id="terminal-history"></div>
+                            <div style="display: flex; align-items: center;">
+                                <span class="prompt">guest@mrj:~$</span>
+                                <input type="text" id="terminal-input" placeholder="Try: help, skills, projects, contact, fortune, matrix" autocomplete="off">
+                                <span class="cursor"></span>
+                            </div>
+                        </div>
+                        <p style="color: var(--text-muted); font-size: 13px; margin-top: 15px;">
+                            💡 <strong>Pro Tip:</strong> Type "help" to see available commands | Type "matrix" for a surprise!
+                        </p>
+                    </div>
+                </section>
+
+                <!-- Contact Section -->
+                <section id="contact">
+                    <div class="command-line">
+                        <span class="prompt">mrj@portfolio:~$</span>
+                        <span>./contact.sh --execute --quantum-link</span>
+                    </div>
+                    <div class="output">
+                        <h2>Establish Connection</h2>
+                        
+                        <div class="contact-links">
+                            <a href="https://mail.google.com/mail/?view=cm&fs=1&to=jc504709@gmail.com" class="contact-link" target="_blank">
+                                📧 Email
+                            </a>
+                            <a href="https://github.com/jitender607" class="contact-link" target="_blank">
+                                🐙 GitHub
+                            </a>
+                            <a href="https://linkedin.com/in/jitender607" class="contact-link" target="_blank">
+                                💼 LinkedIn
+                            </a>
+                            <a href="https://instagram.com/jitender_607" class="contact-link" target="_blank">
+                                📸 Instagram
+                            </a>
+                        </div>
+
+                        <div class="holo-card" style="margin-top: 40px;">
+                            <h3 style="color: var(--accent-cyan); font-size: 18px; margin-bottom: 20px;">📡 Communication Protocols</h3>
+                            <p style="color: var(--text-muted); font-size: 15px; line-height: 2;">
+                                📬 <strong>Open for:</strong> Collaborations, Opportunities, Tech Discussions<br>
+                                🌏 <strong>Interests:</strong> International Projects, Cross-Cultural Tech Initiatives<br>
+                                ⚡ <strong>Response Time:</strong> Usually within 24 hours<br>
+                                🎯 <strong>Best Contact:</strong> Email for professional inquiries, LinkedIn for networking<br>
+                                💬 <strong>Languages:</strong> English, Hindi
+                            </p>
+                        </div>
+
+                        <div style="margin-top: 30px; padding: 25px; background: rgba(168, 85, 247, 0.05); border: 1px solid var(--border-color); border-radius: 8px; border-left: 4px solid var(--accent-purple);">
+                            <p style="color: var(--accent-purple); font-size: 16px; font-weight: 700; margin-bottom: 10px;">
+                                🤝 Let's Build Something Amazing Together!
+                            </p>
+                            <p style="color: var(--text-muted); font-size: 14px; line-height: 1.8;">
+                                Whether you have a project idea, collaboration opportunity, or just want to discuss 
+                                technology and innovation, I'm always excited to connect with fellow developers, 
+                                entrepreneurs, and tech enthusiasts from around the world.
+                            </p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Footer -->
+                <div class="terminal-footer">
+                    <p style="font-size: 14px;">© 2026 Jitender Chauhan | Crafted with 💚 and Terminal Aesthetics</p>
+                    <p style="margin-top: 15px; color: var(--accent-cyan); font-size: 13px;">
+                        ⏱ System Uptime: <span id="uptime">calculating...</span> | 
+                        🔧 Version: 2.0.0-quantum | 
+                        ⚡ Status: <span style="color: var(--text-primary);">Online</span>
+                    </p>
+                    <p style="margin-top: 10px; font-size: 12px; color: var(--text-muted);">
+                        Built with: HTML5 • CSS3 • Vanilla JS • Passion for Innovation
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Matrix Rain Effect
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        const matrixCtx = matrixCanvas.getContext('2d');
+
+        matrixCanvas.width = window.innerWidth;
+        matrixCanvas.height = window.innerHeight;
+
+        const matrixChars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789@#$%^&*()';
+        const fontSize = 14;
+        const columns = matrixCanvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(5, 8, 16, 0.05)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+
+            matrixCtx.fillStyle = '#00ff41';
+            matrixCtx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = matrixChars[Math.floor(Math.random() * matrixChars.length)];
+                matrixCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 50);
+
+        // Particle System
+        const particlesCanvas = document.getElementById('particles-canvas');
+        const particlesCtx = particlesCanvas.getContext('2d');
+
+        particlesCanvas.width = window.innerWidth;
+        particlesCanvas.height = window.innerHeight;
+
+        const particles = [];
+        const particleCount = 50;
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * particlesCanvas.width;
+                this.y = Math.random() * particlesCanvas.height;
+                this.vx = (Math.random() - 0.5) * 0.5;
+                this.vy = (Math.random() - 0.5) * 0.5;
+                this.size = Math.random() * 2;
+            }
+
+            update() {
+                this.x += this.vx;
+                this.y += this.vy;
+
+                if (this.x < 0 || this.x > particlesCanvas.width) this.vx *= -1;
+                if (this.y < 0 || this.y > particlesCanvas.height) this.vy *= -1;
+            }
+
+            draw() {
+                particlesCtx.fillStyle = 'rgba(0, 255, 65, 0.5)';
+                particlesCtx.beginPath();
+                particlesCtx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+                particlesCtx.fill();
+            }
+        }
+
+        for (let i = 0; i < particleCount; i++) {
+            particles.push(new Particle());
+        }
+
+        function animateParticles() {
+            particlesCtx.clearRect(0, 0, particlesCanvas.width, particlesCanvas.height);
+
+            particles.forEach((particle, i) => {
+                particle.update();
+                particle.draw();
+
+                particles.slice(i + 1).forEach(otherParticle => {
+                    const dx = particle.x - otherParticle.x;
+                    const dy = particle.y - otherParticle.y;
+                    const distance = Math.sqrt(dx * dx + dy * dy);
+
+                    if (distance < 100) {
+                        particlesCtx.strokeStyle = `rgba(0, 255, 65, ${0.2 - distance / 500})`;
+                        particlesCtx.lineWidth = 0.5;
+                        particlesCtx.beginPath();
+                        particlesCtx.moveTo(particle.x, particle.y);
+                        particlesCtx.lineTo(otherParticle.x, otherParticle.y);
+                        particlesCtx.stroke();
+                    }
+                });
+            });
+
+            requestAnimationFrame(animateParticles);
+        }
+
+        animateParticles();
+
+        // Resize handler
+        window.addEventListener('resize', () => {
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+            particlesCanvas.width = window.innerWidth;
+            particlesCanvas.height = window.innerHeight;
+        });
+
+        // Boot Screen
+        setTimeout(() => {
+            document.getElementById('boot-screen').classList.add('hidden');
+        }, 4500);
+
+        // Mobile Navigation Toggle
+        const navToggle = document.getElementById('navToggle');
+        const navTerminal = document.getElementById('navTerminal');
+
+        navToggle.addEventListener('click', () => {
+            navToggle.classList.toggle('active');
+            navTerminal.classList.toggle('active');
+        });
+
+        // Close nav when clicking on a link
+        navTerminal.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                navToggle.classList.remove('active');
+                navTerminal.classList.remove('active');
+            });
+        });
+
+        // Close nav when clicking outside
+        document.addEventListener('click', (e) => {
+            if (!navToggle.contains(e.target) && !navTerminal.contains(e.target)) {
+                navToggle.classList.remove('active');
+                navTerminal.classList.remove('active');
+            }
+        });
+
+        // Scroll Progress Bar
+        window.addEventListener('scroll', () => {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            document.getElementById('progressBar').style.width = scrolled + '%';
+        });
+
+        // Stats Counter Animation
+        const observerOptions = {
+            threshold: 0.5
+        };
+
+        const statsObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) {
+                    const statNumbers = entry.target.querySelectorAll('.stat-number');
+                    statNumbers.forEach(stat => {
+                        const target = parseInt(stat.getAttribute('data-target'));
+                        let current = 0;
+                        const increment = target / 50;
+                        const timer = setInterval(() => {
+                            current += increment;
+                            if (current >= target) {
+                                stat.textContent = target + (target === 100 ? '' : '+');
+                                clearInterval(timer);
+                            } else {
+                                stat.textContent = Math.floor(current) + (target === 100 ? '' : '+');
+                            }
+                        }, 30);
+                    });
+                    statsObserver.unobserve(entry.target);
+                }
+            });
+        }, observerOptions);
+
+        const statsSection = document.getElementById('stats');
+        if (statsSection) {
+            statsObserver.observe(statsSection);
+        }
+
+        // Interactive Terminal
+        const terminalInput = document.getElementById('terminal-input');
+        const terminalHistory = document.getElementById('terminal-history');
+
+        const commands = {
+            help: `Available commands:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+help      - Show this help menu
+whoami    - Display user info
+skills    - List all skills
+projects  - Show project list  
+goals     - Display career goals
+contact   - Get contact info
+fortune   - Random tech wisdom
+matrix    - Toggle matrix mode
+clear     - Clear terminal
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+            whoami: `╔════════════════════════════════════╗
+║ USER PROFILE: Jitender Chauhan    ║
+║ ALIAS: Mr. J                       ║
+║ STATUS: BCA Student (AI & ML)      ║
+║ LOCATION: Kullu, HP, India         ║
+║ UNIVERSITY: Shoolini University    ║
+║ MISSION: Building the Future       ║
+╚════════════════════════════════════╝`,
+            skills: `⚡ SKILL INVENTORY:
+━━━━━━━━━━━━━━━━━━━
+Languages: C, C++, C#, Python, JavaScript
+AI/ML: Machine Learning, Data Analysis, Model Training
+Web: HTML5, CSS3, Full Stack Development
+Database: MySQL, Database Design
+Tools: Git, GitHub, VS Code, Visual Studio, Canva
+━━━━━━━━━━━━━━━━━━━`,
+            projects: `🚀 LEGENDARY WORKS:
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+[1] Student Management System
+    ├─ Full Stack Application
+    ├─ MySQL + C# Integration
+    └─ Production Ready
+    
+[2] AI/ML Mini Projects
+    ├─ Data Analysis Tools
+    ├─ Prediction Models
+    └─ Training Pipelines
+    
+[3] Design Portfolio
+    ├─ UI/UX Design
+    ├─ Branding Concepts
+    └─ Visual Artistry
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━`,
+            goals: `🎯 MISSION OBJECTIVES:
+━━━━━━━━━━━━━━━━━━━━━━━
+SHORT-TERM:
+► Master AI/ML & C#
+► Build Production Projects
+► Enhance Full Stack Skills
+
+LONG-TERM:
+► Study in Japan/Taiwan
+► MEXT Scholarship
+► Global AI Engineer
+► Launch Tech Brand
+━━━━━━━━━━━━━━━━━━━━━━━`,
+            contact: `📡 CONTACT CHANNELS:
+━━━━━━━━━━━━━━━━━━━━━━━━
+📧 Email: your.email@example.com
+🐙 GitHub: /yourusername
+💼 LinkedIn: /in/yourusername
+📸 Instagram: /yourusername
+
+⚡ Response Time: < 24 hours
+🌏 Open to: Global Collaboration
+━━━━━━━━━━━━━━━━━━━━━━━━`,
+            fortune: [
+                '💡 "The best error message is the one that never shows up."',
+                '⚡ "Code never lies, comments sometimes do."',
+                '🚀 "Make it work, make it right, make it fast."',
+                '🎯 "Premature optimization is the root of all evil." - Donald Knuth',
+                '💻 "Talk is cheap. Show me the code." - Linus Torvalds',
+                '🔥 "Any fool can write code that a computer can understand. Good programmers write code that humans can understand."',
+                '⭐ "First, solve the problem. Then, write the code." - John Johnson',
+                '🌟 "The only way to learn a new programming language is by writing programs in it."'
+            ],
+            matrix: 'MATRIX_MODE_TOGGLED',
+            clear: 'CLEAR'
+        };
+
+        let matrixMode = false;
+
+        terminalInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') {
+                const command = terminalInput.value.trim().toLowerCase();
+                const output = document.createElement('div');
+                output.className = 'terminal-output';
+                
+                if (command === 'clear') {
+                    terminalHistory.innerHTML = '';
+                } else if (command === 'matrix') {
+                    matrixMode = !matrixMode;
+                    output.innerHTML = `<span class="prompt">guest@mrj:~$</span> ${terminalInput.value}<br><span style="color: var(--accent-cyan);">Matrix mode ${matrixMode ? 'ENABLED' : 'DISABLED'} ⚡</span>`;
+                    terminalHistory.appendChild(output);
+                    document.getElementById('matrix-canvas').style.opacity = matrixMode ? '0.3' : '0.15';
+                } else if (command === 'fortune') {
+                    const randomFortune = commands.fortune[Math.floor(Math.random() * commands.fortune.length)];
+                    output.innerHTML = `<span class="prompt">guest@mrj:~$</span> ${terminalInput.value}<br><span style="color: var(--accent-cyan);">${randomFortune}</span>`;
+                    terminalHistory.appendChild(output);
+                } else if (commands[command]) {
+                    output.innerHTML = `<span class="prompt">guest@mrj:~$</span> ${terminalInput.value}<br><pre style="color: var(--text-muted); margin-top: 10px; white-space: pre-wrap;">${commands[command]}</pre>`;
+                    terminalHistory.appendChild(output);
+                } else if (command) {
+                    output.innerHTML = `<span class="prompt">guest@mrj:~$</span> ${terminalInput.value}<br><span style="color: #ff0055;">⚠ Command not found: ${command}. Type 'help' for available commands.</span>`;
+                    terminalHistory.appendChild(output);
+                }
+                
+                terminalInput.value = '';
+                terminalHistory.scrollTop = terminalHistory.scrollHeight;
+            }
+        });
+
+        // Smooth Scroll
+        document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+            anchor.addEventListener('click', function (e) {
+                e.preventDefault();
+                const target = document.querySelector(this.getAttribute('href'));
+                if (target) {
+                    target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            });
+        });
+
+        // Uptime Counter
+        const startTime = Date.now();
+        setInterval(() => {
+            const uptime = Math.floor((Date.now() - startTime) / 1000);
+            const hours = Math.floor(uptime / 3600);
+            const minutes = Math.floor((uptime % 3600) / 60);
+            const seconds = uptime % 60;
+            document.getElementById('uptime').textContent = `${hours}h ${minutes}m ${seconds}s`;
+        }, 1000);
+
+        // Konami Code Easter Egg
+        let konamiCode = [];
+        const konamiSequence = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+        
+        document.addEventListener('keydown', (e) => {
+            konamiCode.push(e.key);
+            konamiCode = konamiCode.slice(-10);
+            
+            if (konamiCode.join('') === konamiSequence.join('')) {
+                document.body.style.animation = 'hue-rotate 5s infinite';
+                alert('🎮 QUANTUM MODE ACTIVATED! You unlocked the rainbow dimension!');
+                setTimeout(() => { 
+                    document.body.style.animation = 'none';
+                }, 5000);
+            }
+        });
+
+        // Add hue-rotate animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes hue-rotate {
+                0% { filter: hue-rotate(0deg); }
+                100% { filter: hue-rotate(360deg); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
